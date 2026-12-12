@@ -2,20 +2,20 @@
   "instituicao": {
     "nome": "Faculdade Sócrates",
     "cidade": "Goiânia-GO",
-    "suporte": "secretaria@exemplo.com"
+    "suporte": "secretaria@socrates.com"
   },
   "senha_teste": "1234",
   "alunos": [
     {
-      "id": "aluno-1",
-      "nome": "Aluno Exemplo",
+      "id": "Thiago Costa Silva",
+      "nome": "Thiago Costa Silva",
       "curso": "Educação Física",
       "matricula": "0000001-0",
       "cpf": "000.000.000-00",
-      "nascimento": "01/01/2000",
-      "cidade": "Cidade-UF",
-      "ingresso": "2025/1",
-      "periodo": "3º período",
+      "nascimento": "05/05/1994",
+      "cidade": "Unaí_MG",
+      "ingresso": "2022/1",
+      "periodo": "7º período",
       "turno": "Noturno",
       "validade": "12/2027",
       "foto": "img/avatar_exemplo_1.png",
