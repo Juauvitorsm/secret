@@ -1,0 +1,172 @@
+{
+  "instituicao": {
+    "nome": "Faculdade Sócrates",
+    "cidade": "Goiânia-GO",
+    "suporte": "secretaria@exemplo.com"
+  },
+  "senha_teste": "1234",
+  "alunos": [
+    {
+      "id": "aluno-1",
+      "nome": "Aluno Exemplo",
+      "curso": "Educação Física",
+      "matricula": "0000001-0",
+      "cpf": "000.000.000-00",
+      "nascimento": "01/01/2000",
+      "cidade": "Cidade-UF",
+      "ingresso": "2025/1",
+      "periodo": "3º período",
+      "turno": "Noturno",
+      "validade": "12/2027",
+      "foto": "img/avatar_exemplo_1.png",
+      "notas": [
+        {
+          "disciplina": "Anatomia Humana",
+          "nota": 9.2
+        },
+        {
+          "disciplina": "Fisiologia do Exercício",
+          "nota": 8.5
+        },
+        {
+          "disciplina": "Cinesiologia",
+          "nota": 7.9
+        },
+        {
+          "disciplina": "Psicologia do Esporte",
+          "nota": 9.8
+        }
+      ],
+      "frequencia": [
+        {
+          "disciplina": "Práticas Corporais",
+          "presenca": 100,
+          "faltas": 0
+        },
+        {
+          "disciplina": "Atletismo",
+          "presenca": 92,
+          "faltas": 2
+        },
+        {
+          "disciplina": "Natação",
+          "presenca": 88,
+          "faltas": 3
+        },
+        {
+          "disciplina": "Ginástica Geral",
+          "presenca": 95,
+          "faltas": 1
+        }
+      ]
+    },
+    {
+      "id": "aluno-2",
+      "nome": "Aluna Teste",
+      "curso": "Educação Física",
+      "matricula": "0000002-0",
+      "cpf": "000.000.000-00",
+      "nascimento": "01/01/2000",
+      "cidade": "Cidade-UF",
+      "ingresso": "2024/2",
+      "periodo": "5º período",
+      "turno": "Matutino",
+      "validade": "12/2027",
+      "foto": "img/avatar_exemplo_2.png",
+      "notas": [
+        {
+          "disciplina": "Biomecânica",
+          "nota": 8.8
+        },
+        {
+          "disciplina": "Treinamento Desportivo",
+          "nota": 9.4
+        },
+        {
+          "disciplina": "Nutrição e Esporte",
+          "nota": 6.7
+        },
+        {
+          "disciplina": "Didática da Educação Física",
+          "nota": 8.1
+        }
+      ],
+      "frequencia": [
+        {
+          "disciplina": "Biomecânica",
+          "presenca": 96,
+          "faltas": 1
+        },
+        {
+          "disciplina": "Treinamento Desportivo",
+          "presenca": 90,
+          "faltas": 3
+        },
+        {
+          "disciplina": "Nutrição e Esporte",
+          "presenca": 78,
+          "faltas": 6
+        },
+        {
+          "disciplina": "Didática da Educação Física",
+          "presenca": 100,
+          "faltas": 0
+        }
+      ]
+    },
+    {
+      "id": "aluno-3",
+      "nome": "Estudante Demonstração",
+      "curso": "Educação Física",
+      "matricula": "0000003-0",
+      "cpf": "000.000.000-00",
+      "nascimento": "01/01/2000",
+      "cidade": "Cidade-UF",
+      "ingresso": "2023/1",
+      "periodo": "7º período",
+      "turno": "Noturno",
+      "validade": "12/2027",
+      "foto": "img/avatar_exemplo_3.png",
+      "notas": [
+        {
+          "disciplina": "Educação Física Adaptada",
+          "nota": 9.6
+        },
+        {
+          "disciplina": "Gestão Esportiva",
+          "nota": 8.2
+        },
+        {
+          "disciplina": "Avaliação Física",
+          "nota": 5.4
+        },
+        {
+          "disciplina": "Estágio Supervisionado",
+          "nota": 9.0
+        }
+      ],
+      "frequencia": [
+        {
+          "disciplina": "Educação Física Adaptada",
+          "presenca": 100,
+          "faltas": 0
+        },
+        {
+          "disciplina": "Gestão Esportiva",
+          "presenca": 85,
+          "faltas": 4
+        },
+        {
+          "disciplina": "Avaliação Física",
+          "presenca": 74,
+          "faltas": 7
+        },
+        {
+          "disciplina": "Estágio Supervisionado",
+          "presenca": 98,
+          "faltas": 1
+        }
+      ]
+    }
+  ]
+}

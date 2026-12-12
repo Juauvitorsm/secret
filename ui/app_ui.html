@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --azul:#0A1EB4; --azul-esc:#06127A; --noite:#050B52; --sol:#F18A00; --sol-claro:#FFB547;
+  --papel:#F1F3FA; --branco:#FFFFFF; --tinta:#0B1240; --cinza:#5B6386; --linha:#DDE1F0;
+  --ok:#0B8F63; --ok-bg:#E3F6EE; --alerta:#C2410C; --alerta-bg:#FDEBDD; --marca:#D92D20;
+  --raio:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Poppins',system-ui,sans-serif;color:var(--tinta);background:var(--papel);-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--sol);outline-offset:3px;border-radius:10px}
+.tela{position:absolute;inset:0;overflow-y:auto;display:none}
+.tela.on{display:block}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- Faixa de protótipo (fixa) ---------- */
+.faixa-prot{position:fixed;left:0;right:0;top:0;z-index:50;background:var(--marca);color:#fff;font-size:12px;font-weight:600;letter-spacing:.02em;text-align:center;padding:5px 12px}
+.tela{top:26px}
+
+/* ---------- Entrada ---------- */
+#entrada{background:var(--azul);color:#fff;overflow:hidden}
+#entrada .sol{position:absolute;width:min(120vw,780px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--sol-claro),var(--sol) 60%);right:-28%;top:-38%;}
+#entrada .coluna{position:absolute;right:6%;top:6%;width:min(46vw,300px);opacity:.95}
+#entrada .conteudo{position:relative;min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:40px 28px 40px;max-width:560px}
+.logo-chip{display:inline-flex;align-items:center;background:#fff;border-radius:16px;padding:6px;width:max-content;margin-bottom:28px}
+.logo-chip img{height:74px;width:74px;object-fit:contain}
+#entrada h1{font-size:clamp(34px,7vw,54px);line-height:1.05;font-weight:700;letter-spacing:-.02em;margin-bottom:14px}
+#entrada p{font-size:16px;line-height:1.55;opacity:.85;max-width:34ch;margin-bottom:30px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 26px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .15s ease,background .15s}
+.btn:active{transform:scale(.98)}
+.btn-sol{background:var(--sol);color:#1d0f00}
+.btn-sol:hover{background:var(--sol-claro)}
+.btn-azul{background:var(--azul);color:#fff}
+.btn-azul:hover{background:var(--azul-esc)}
+.btn-borda{border:1.5px solid var(--linha);background:#fff}
+.nota-rodape{font-size:12.5px;opacity:.7;margin-top:18px}
+
+/* ---------- Seleção ---------- */
+.topo{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:14px 20px;background:rgba(241,243,250,.92);backdrop-filter:blur(10px)}
+.topo h2{font-size:17px;font-weight:600}
+.topo .voltar{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#fff;border:1px solid var(--linha)}
+.miolo{max-width:560px;margin:0 auto;padding:6px 20px 120px}
+.aviso{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px dashed var(--marca);color:#8a1c13;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.45;margin-bottom:18px}
+.aviso svg{color:var(--marca)}
+.lista-alunos{display:grid;gap:12px}
+.aluno{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1px solid var(--linha);border-radius:var(--raio);padding:12px 14px;transition:border-color .15s,box-shadow .15s}
+.aluno:hover{border-color:var(--azul);box-shadow:0 6px 20px -12px rgba(10,30,180,.5)}
+.aluno img{width:54px;height:54px;border-radius:14px;object-fit:cover;background:var(--papel)}
+.aluno b{display:block;font-size:15.5px;font-weight:600}
+.aluno small{color:var(--cinza);font-size:13px}
+.aluno .seta{margin-left:auto;color:var(--azul)}
+
+/* login */
+.campo{display:block;margin-bottom:14px}
+.campo span{display:block;font-size:13px;font-weight:500;color:var(--cinza);margin-bottom:6px}
+.campo input{width:100%;height:52px;border:1.5px solid var(--linha);border-radius:14px;padding:0 14px;font:inherit;font-size:16px;color:var(--tinta);background:#fff;outline:none;transition:border-color .15s}
+.campo input:focus{border-color:var(--azul);box-shadow:0 0 0 4px rgba(10,30,180,.1)}
+.senha-box{position:relative}
+.senha-box button{position:absolute;right:6px;top:6px;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--cinza)}
+.erro{color:var(--alerta);font-size:13.5px;font-weight:500;min-height:0}
+.erro:not(:empty){margin:-4px 0 10px}
+.login.treme{animation:treme .35s}
+@keyframes treme{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.aluno.sel{border-color:var(--azul);box-shadow:0 0 0 3px rgba(10,30,180,.12)}
+
+/* ---------- Carteira (layout) ---------- */
+#carteira .grade{max-width:1080px;margin:0 auto;padding:4px 20px 120px;display:grid;gap:22px}
+@media (min-width:860px){
+  #carteira .grade{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start;padding-bottom:40px}
+  .col-cartao{position:sticky;top:76px}
+  .nav-baixo{display:none!important}
+  .abas-topo{display:flex!important}
+}
+.abas-topo{display:none;gap:4px;background:#fff;border:1px solid var(--linha);border-radius:14px;padding:4px;margin-bottom:16px}
+.abas-topo button{flex:1;height:42px;border-radius:10px;font-size:14px;font-weight:500;color:var(--cinza);display:flex;align-items:center;justify-content:center;gap:8px}
+.abas-topo button svg{width:18px;height:18px}
+.abas-topo button[aria-selected=true]{background:var(--azul);color:#fff}
+
+/* ---------- Cartão ---------- */
+.cartao-wrap{perspective:1400px;width:100%;max-width:560px;margin:0 auto}
+.cartao{position:relative;width:100%;aspect-ratio:1.586;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform:rotateX(var(--rx,0deg)) rotateY(calc(var(--ry,0deg) + var(--flip,0deg)));cursor:pointer;container-type:inline-size}
+.cartao.virado{--flip:180deg}
+.face{position:absolute;inset:0;border-radius:4.2cqw;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 30px 50px -28px rgba(5,11,82,.65),0 2px 0 rgba(255,255,255,.08) inset}
+.frente{background:linear-gradient(140deg,var(--azul) 0%,var(--azul-esc) 62%,var(--noite) 100%);color:#fff}
+.frente .sol{position:absolute;width:64cqw;aspect-ratio:1;border-radius:50%;right:-20cqw;top:-30cqw;background:radial-gradient(circle at 40% 40%,var(--sol-claro),var(--sol) 62%)}
+.frente .colunas{position:absolute;right:6cqw;top:3.5cqw;width:15cqw;opacity:.95}
+.marca-txt{position:absolute;left:5.5cqw;top:5cqw;display:flex;align-items:center;gap:2.2cqw}
+.marca-txt .mk{width:8.5cqw;height:8.5cqw}
+.marca-txt b{font-size:3.3cqw;line-height:1.05;font-weight:700;letter-spacing:-.01em}
+.tipo-doc{position:absolute;left:5.5cqw;top:16.5cqw;font-size:2.3cqw;font-weight:500;opacity:.75}
+.foto{position:absolute;left:5.5cqw;top:22cqw;width:22cqw;aspect-ratio:3/4;border-radius:2.6cqw;object-fit:cover;border:.6cqw solid rgba(255,255,255,.9);background:#c9d0f2}
+.info{position:absolute;left:32cqw;top:22.5cqw;right:5cqw}
+.info .nome{font-size:5cqw;font-weight:700;line-height:1.08;letter-spacing:-.015em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.info .curso{display:inline-block;margin-top:1.8cqw;background:var(--sol);color:#1d0f00;font-weight:600;font-size:2.3cqw;padding:.7cqw 2cqw;border-radius:99px}
+.info dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;column-gap:4.5cqw;margin-top:3.6cqw}
+.info dt{font-size:1.9cqw;opacity:.7;font-weight:500}
+.info dd{font-size:2.9cqw;font-weight:600;margin-top:.3cqw;white-space:nowrap}
+.holo{position:absolute;left:0;right:0;bottom:0;height:5.2cqw;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,181,71,.55) calc(var(--hx,50%) - 12%),rgba(160,200,255,.7) var(--hx,50%),rgba(255,140,220,.5) calc(var(--hx,50%) + 12%),rgba(255,255,255,0) 100%),rgba(255,255,255,.08);mix-blend-mode:screen}
+.holo-txt{position:absolute;left:5.5cqw;bottom:1.2cqw;font-size:1.8cqw;font-weight:600;letter-spacing:.08em;opacity:.9}
+
+.verso{transform:rotateY(180deg);background:#fff;color:var(--tinta)}
+.verso .faixa{position:absolute;left:0;right:0;top:0;height:13cqw;background:var(--azul);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 5.5cqw}
+.verso .faixa b{font-size:3cqw;font-weight:600}
+.verso .faixa span{font-size:2.2cqw;opacity:.8}
+.verso dl{position:absolute;left:5.5cqw;top:18cqw;width:56cqw;display:grid;grid-template-columns:1fr 1fr;gap:3.2cqw 4cqw}
+.verso dt{font-size:1.9cqw;color:var(--cinza);font-weight:500}
+.verso dd{font-size:2.8cqw;font-weight:600;margin-top:.3cqw;white-space:nowrap}
+.verso .qr{position:absolute;right:5.5cqw;top:18cqw;width:28cqw;aspect-ratio:1;background:#fff;border:.4cqw solid var(--linha);border-radius:2.4cqw;padding:1.6cqw}
+.verso .qr svg,.qr-grande svg{width:100%;height:100%;display:block}
+.verso .rodape{position:absolute;left:5.5cqw;right:5.5cqw;bottom:4.2cqw;font-size:1.85cqw;line-height:1.4;color:var(--cinza);border-top:.25cqw solid var(--linha);padding-top:2cqw}
+
+/* Marca d'água fixa: não configurável */
+.agua{position:absolute;inset:-30%;z-index:4;pointer-events:none;transform:rotate(-24deg);display:flex;flex-direction:column;justify-content:space-around;font-weight:700;font-size:3.1cqw;letter-spacing:.12em;white-space:nowrap;overflow:hidden}
+.frente .agua{color:rgba(255,255,255,.3)}
+.verso .agua{color:rgba(217,45,32,.16)}
+.agua span{display:block}
+.fita{position:absolute;z-index:5;left:-10cqw;top:36cqw;width:46cqw;transform:rotate(-38deg);background:var(--marca);color:#fff;text-align:center;font-weight:700;font-size:2.3cqw;letter-spacing:.14em;padding:.8cqw 0;box-shadow:0 1cqw 2cqw rgba(0,0,0,.25)}
+.verso .fita{left:auto;right:-9cqw;top:auto;bottom:24cqw;transform:rotate(-38deg)}
+
+/* status ao vivo */
+.status{max-width:560px;margin:16px auto 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+.chip{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 11px;border-radius:99px;font-size:12.5px;font-weight:500;background:#fff;border:1px solid var(--linha)}
+.chip.ok{background:var(--ok-bg);border-color:transparent;color:var(--ok)}
+.pulso{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(11,143,99,.5);animation:pulso 1.8s infinite}
+@keyframes pulso{70%{box-shadow:0 0 0 9px rgba(11,143,99,0)}100%{box-shadow:0 0 0 0 rgba(11,143,99,0)}}
+.relogio{font-variant-numeric:tabular-nums}
+.dica{text-align:center;font-size:12.5px;color:var(--cinza);margin-top:10px}
+
+/* ---------- Painéis ---------- */
+.painel{display:none}
+.painel.on{display:block}
+.bloco{background:#fff;border:1px solid var(--linha);border-radius:var(--raio);padding:18px}
+.bloco+.bloco{margin-top:12px}
+.bloco h3{font-size:15px;font-weight:600;margin-bottom:4px}
+.bloco .sub{font-size:13px;color:var(--cinza)}
+.resumo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.resumo .bloco{margin:0}
+.big{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-top:6px}
+.big small{font-size:15px;color:var(--cinza);font-weight:500}
+.linha-nota{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:13px 0;border-top:1px solid var(--linha)}
+.linha-nota:first-of-type{border-top:0}
+.linha-nota .nm{font-size:14.5px;font-weight:500}
+.linha-nota .vl{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.barra{grid-column:1/-1;height:7px;border-radius:9px;background:var(--papel);overflow:hidden}
+.barra i{display:block;height:100%;border-radius:9px;background:var(--azul);width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.barra i.med{background:var(--sol)} .barra i.baixa{background:var(--alerta)}
+.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;grid-column:1/-1;width:max-content}
+.tag.ok{background:var(--ok-bg);color:var(--ok)} .tag.at{background:var(--alerta-bg);color:var(--alerta)}
+.linha-freq{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--linha)}
+.linha-freq:first-of-type{border-top:0}
+.anel{width:52px;height:52px;flex:none;position:relative}
+.anel svg{width:100%;height:100%;transform:rotate(-90deg)}
+.anel b{position:absolute;inset:0;display:grid;place-items:center;font-size:12.5px;font-weight:700}
+.linha-freq .nm{font-size:14.5px;font-weight:500}
+.linha-freq small{display:block;font-size:12.5px;color:var(--cinza)}
+.linha-freq small.at{color:var(--alerta);font-weight:500}
+.qr-grande{width:min(260px,70%);aspect-ratio:1;margin:8px auto 14px;padding:14px;border-radius:18px;border:1px solid var(--linha);background:#fff;position:relative}
+.qr-grande .varre{position:absolute;left:10px;right:10px;height:3px;border-radius:3px;background:var(--sol);box-shadow:0 0 14px var(--sol);top:10px;animation:varre 2.4s ease-in-out infinite alternate}
+@keyframes varre{to{top:calc(100% - 13px)}}
+.centro{text-align:center}
+.validar-acoes{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.validar-acoes .btn{width:100%}
+
+/* nav inferior (celular) */
+.nav-baixo{position:fixed;left:12px;right:12px;bottom:12px;z-index:20;display:flex;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border:1px solid var(--linha);border-radius:22px;padding:6px;box-shadow:0 18px 40px -20px rgba(5,11,82,.45)}
+.nav-baixo button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-radius:16px;font-size:11.5px;font-weight:500;color:var(--cinza)}
+.nav-baixo button[aria-selected=true]{color:var(--azul);background:#EBEEFC}
+
+/* verificação */
+.sobre{position:fixed;inset:0;z-index:60;background:rgba(5,11,82,.55);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center;padding:16px}
+.sobre.on{display:flex}
+@media (min-width:640px){.sobre{align-items:center}}
+.folha{width:100%;max-width:420px;background:#fff;border-radius:24px;padding:26px 22px 20px;text-align:center;animation:sobe .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes sobe{from{transform:translateY(30px);opacity:0}}
+.check{width:74px;height:74px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;margin:0 auto 14px}
+.check svg{width:38px;height:38px;stroke-width:2.4}
+.check path{stroke-dasharray:40;stroke-dashoffset:40;animation:traco .5s .15s forwards}
+@keyframes traco{to{stroke-dashoffset:0}}
+.folha h3{font-size:20px;font-weight:700;margin-bottom:6px}
+.folha p{font-size:14px;color:var(--cinza);line-height:1.5}
+.folha .dados{display:flex;gap:12px;align-items:center;text-align:left;background:var(--papel);border-radius:16px;padding:12px;margin:16px 0}
+.folha .dados img{width:52px;height:64px;border-radius:10px;object-fit:cover}
+.folha .dados b{display:block;font-size:15px}
+.folha .dados small{font-size:12.5px;color:var(--cinza)}
+.folha .demo{font-size:12.5px;color:#8a1c13;background:#FDECEA;border-radius:12px;padding:10px;margin-bottom:14px}
+.folha .btn{width:100%}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="faixa-prot" role="note">Protótipo de demonstração · dados fictícios · sem validade como documento</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="mk" viewBox="0 0 100 100"><circle cx="34" cy="38" r="30" fill="#F18A00"/><rect x="22" y="26" width="64" height="10" fill="none" stroke="currentColor" stroke-width="5"/><rect x="28" y="40" width="52" height="5" fill="currentColor"/><g fill="currentColor"><rect x="33" y="50" width="5" height="38"/><rect x="45" y="50" width="5" height="38"/><rect x="57" y="50" width="5" height="38"/><rect x="69" y="50" width="5" height="38"/></g></symbol>
+    <symbol id="col" viewBox="0 0 100 100"><rect x="6" y="8" width="88" height="14" fill="none" stroke="#fff" stroke-width="6"/><rect x="14" y="28" width="72" height="7" fill="#fff"/><g fill="#fff"><rect x="20" y="42" width="8" height="54"/><rect x="38" y="42" width="8" height="54"/><rect x="56" y="42" width="8" height="54"/><rect x="74" y="42" width="8" height="54"/></g></symbol>
+    <symbol id="i-cartao" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6.5 16c.6-1.4 1.5-2 2.5-2s1.9.6 2.5 2M14 10h4M14 13h3"/></symbol>
+    <symbol id="i-notas" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-freq" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18M8.5 14.5l2 2 4-4"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h3M20 18v3"/></symbol>
+    <symbol id="i-voltar" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-seta" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19L12 3z"/><path d="M12 10v4.5M12 17.5v.01"/></symbol>
+    <symbol id="i-offline" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+    <symbol id="i-virar" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></symbol>
+    <symbol id="i-olho" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-sair" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  </defs>
+</svg>
+
+<!-- Entrada -->
+<section class="tela on" id="entrada" aria-label="Entrada">
+  <div class="sol" aria-hidden="true"></div>
+  <svg class="coluna" aria-hidden="true"><use href="#col"/></svg>
+  <div class="conteudo">
+    <div class="logo-chip" id="logoChip"></div>
+    <h1>Sua carteirinha de estudante, sempre no celular.</h1>
+    <p>Mostre na portaria, confira notas e frequência e valide pelo QR, até sem internet.</p>
+    <div><button class="btn btn-sol" data-ir="selecao">Entrar no portal acadêmico <svg class="i"><use href="#i-seta"/></svg></button></div>
+    <div class="nota-rodape">Protótipo navegável com alunos de teste.</div>
+  </div>
+</section>
+
+<!-- Login -->
+<section class="tela" id="selecao" aria-label="Entrar">
+  <div class="topo"><button class="voltar" data-ir="entrada" aria-label="Voltar"><svg class="i"><use href="#i-voltar"/></svg></button><h2>Entrar</h2></div>
+  <div class="miolo">
+    <form class="bloco login" id="formLogin" novalidate>
+      <h3 style="font-size:20px">Acesse sua carteirinha</h3>
+      <p class="sub" style="margin-bottom:18px">Use a matrícula e a senha do portal acadêmico.</p>
+      <label class="campo"><span>Matrícula</span><input id="lMat" inputmode="numeric" autocomplete="username" placeholder="0000000-0"></label>
+      <label class="campo"><span>Senha</span><div class="senha-box"><input id="lSenha" type="password" autocomplete="current-password" placeholder="••••"><button type="button" id="verSenha" aria-label="Mostrar senha"><svg class="i"><use href="#i-olho"/></svg></button></div></label>
+      <p class="erro" id="lErro" role="alert"></p>
+      <button class="btn btn-azul" type="submit" style="width:100%;margin-top:6px">Entrar</button>
+    </form>
+    <div class="aviso" style="margin-top:16px"><svg class="i"><use href="#i-alerta"/></svg><span>Protótipo: toque em um aluno de teste para preencher a matrícula. A senha de teste é <b id="senhaTxt"></b>.</span></div>
+    <div class="lista-alunos" id="listaAlunos"></div>
+  </div>
+</section>
+
+<!-- Carteira -->
+<section class="tela" id="carteira" aria-label="Carteirinha">
+  <div class="topo"><h2 id="topoNome" style="margin-right:auto">Carteirinha</h2><button class="btn btn-borda" id="sair" style="height:40px;padding:0 14px;font-size:13.5px"><svg class="i" style="width:18px;height:18px"><use href="#i-sair"/></svg>Sair</button></div>
+  <div class="grade">
+    <div class="col-cartao">
+      <div class="cartao-wrap">
+        <div class="cartao" id="cartao" role="button" tabindex="0" aria-label="Carteirinha. Toque para ver o verso.">
+          <div class="face frente">
+            <div class="sol"></div>
+            <svg class="colunas" viewBox="0 0 100 100" aria-hidden="true"><use href="#col"/></svg>
+            <div class="marca-txt"><svg class="mk" style="color:#fff"><use href="#mk"/></svg><b>Faculdade<br>Sócrates</b></div>
+            <div class="tipo-doc">Carteira de estudante</div>
+            <img class="foto" id="cFoto" alt="">
+            <div class="info">
+              <div class="nome" id="cNome"></div>
+              <span class="curso" id="cCurso"></span>
+              <dl><div><dt>Matrícula</dt><dd id="cMat"></dd></div><div><dt>Validade</dt><dd id="cVal"></dd></div><div><dt>Período</dt><dd id="cPer"></dd></div></dl>
+            </div>
+            <div class="holo"></div>
+            <div class="holo-txt">PROTÓTIPO · SEM VALIDADE</div>
+            <div class="agua" aria-hidden="true"></div>
+            <div class="fita" aria-hidden="true">PROTÓTIPO</div>
+          </div>
+          <div class="face verso">
+            <div class="faixa"><b>Dados do estudante</b><span id="vInst"></span></div>
+            <dl>
+              <div><dt>CPF</dt><dd id="vCpf"></dd></div>
+              <div><dt>Nascimento</dt><dd id="vNasc"></dd></div>
+              <div><dt>Cidade</dt><dd id="vCid"></dd></div>
+              <div><dt>Ingresso</dt><dd id="vIng"></dd></div>
+              <div><dt>Turno</dt><dd id="vTurno"></dd></div>
+              <div><dt>Matrícula</dt><dd id="vMat"></dd></div>
+            </dl>
+            <div class="qr" id="vQr"></div>
+            <div class="rodape">Documento de demonstração gerado por protótipo. Não tem validade como identificação estudantil nem para meia-entrada.</div>
+            <div class="agua" aria-hidden="true"></div>
+            <div class="fita" aria-hidden="true">PROTÓTIPO</div>
+          </div>
+        </div>
+      </div>
+      <div class="status">
+        <span class="chip ok"><span class="pulso"></span>Matrícula ativa</span>
+        <span class="chip">Atualizada às&nbsp;<b class="relogio" id="relogio">--:--:--</b></span>
+        <span class="chip"><svg class="i" style="width:16px;height:16px"><use href="#i-offline"/></svg>Salva no aparelho</span>
+      </div>
+      <div class="dica"><svg class="i" style="width:14px;height:14px;vertical-align:-2px"><use href="#i-virar"/></svg> Toque no cartão para ver o verso</div>
+    </div>
+
+    <div class="col-paineis">
+      <div class="abas-topo" role="tablist" id="abasTopo"></div>
+
+      <div class="painel on" data-painel="carteira">
+        <div class="bloco"><h3>Situação acadêmica</h3><p class="sub" id="pSit"></p></div>
+        <div class="resumo" style="margin-top:12px">
+          <div class="bloco"><span class="sub">Média geral</span><div class="big" id="pMedia"></div></div>
+          <div class="bloco"><span class="sub">Frequência média</span><div class="big" id="pFreq"></div></div>
+        </div>
+        <div class="bloco"><h3>Validade da carteirinha</h3><p class="sub" id="pVal"></p></div>
+      </div>
+
+      <div class="painel" data-painel="notas">
+        <div class="resumo">
+          <div class="bloco"><span class="sub">Média geral</span><div class="big" id="nMedia"></div></div>
+          <div class="bloco"><span class="sub">Disciplinas</span><div class="big" id="nQtd"></div></div>
+        </div>
+        <div class="bloco" id="nLista"></div>
+      </div>
+
+      <div class="painel" data-painel="freq">
+        <div class="resumo">
+          <div class="bloco"><span class="sub">Frequência média</span><div class="big" id="fMedia"></div></div>
+          <div class="bloco"><span class="sub">Faltas no semestre</span><div class="big" id="fFaltas"></div></div>
+        </div>
+        <div class="bloco" id="fLista"></div>
+      </div>
+
+      <div class="painel" data-painel="validar">
+        <div class="bloco centro">
+          <h3>Mostre este código na portaria</h3>
+          <p class="sub">O código muda a cada 30 segundos para não ser copiado.</p>
+          <div class="qr-grande"><div id="qrGrande" style="width:100%;height:100%"></div><div class="varre"></div></div>
+          <p class="sub">Renova em <b id="qrTempo">30</b> s</p>
+          <div class="validar-acoes"><button class="btn btn-azul" id="simular"><svg class="i"><use href="#i-qr"/></svg>Simular leitura na portaria</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <nav class="nav-baixo" role="tablist" id="navBaixo"></nav>
+</section>
+
+<div class="sobre" id="sobre" role="dialog" aria-modal="true" aria-labelledby="sobreT">
+  <div class="folha">
+    <div class="check"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h3 id="sobreT">Carteirinha reconhecida</h3>
+    <p id="sobreHora"></p>
+    <div class="dados"><img id="sFoto" alt=""><div><b id="sNome"></b><small id="sDet"></small></div></div>
+    <div class="demo">Simulação do protótipo. Na versão final, a leitura consulta o sistema acadêmico da faculdade.</div>
+    <button class="btn btn-azul" id="fecharSobre">Concluir</button>
+  </div>
+</div>
+
+<script>
+/*__QRLIB__*/
+</script>
+<script>
+const DATA = __DATA__;
+const LOGO = "__LOGO__";
+const AL = DATA.alunos || [];
+const INST = DATA.instituicao || {nome:'Faculdade Sócrates'};
+let atual = 0, aba = 'carteira', qrSeg = 30;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = n => Number(n).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
+
+function ir(id){document.querySelectorAll('.tela').forEach(t=>t.classList.toggle('on',t.id===id));const t=document.getElementById(id);t.scrollTop=0}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ir]');if(b)ir(b.dataset.ir)});
+
+// logo
+$('#logoChip').innerHTML = LOGO ? `<img src="${LOGO}" alt="${esc(INST.nome)}">` : `<svg style="width:74px;height:74px;color:#0A1EB4"><use href="#mk"/></svg>`;
+
+// marca d'água (fixa)
+document.querySelectorAll('.agua').forEach(a=>{a.innerHTML=Array.from({length:12},(_,i)=>`<span style="margin-left:${(i%2)*-8}cqw">${'PROTÓTIPO · SEM VALIDADE · DADOS FICTÍCIOS · '.repeat(4)}</span>`).join('')});
+
+// lista
+$('#listaAlunos').innerHTML = AL.map((a,i)=>`<button class="aluno" data-aluno="${i}"><img src="${esc(a.foto)}" alt=""><span><b>${esc(a.nome)}</b><small>${esc(a.curso)} · ${esc(a.periodo||'')}</small></span><svg class="i seta"><use href="#i-seta"/></svg></button>`).join('') || '<p class="sub">Nenhum aluno cadastrado. Preencha os dados de teste no painel lateral.</p>';
+$('#listaAlunos').addEventListener('click',e=>{const b=e.target.closest('[data-aluno]');if(!b)return;
+  document.querySelectorAll('.aluno').forEach(x=>x.classList.toggle('sel',x===b));
+  $('#lMat').value=AL[+b.dataset.aluno].matricula;$('#lErro').textContent='';$('#lSenha').focus();});
+const SENHA = String(DATA.senha_teste || '1234');
+$('#senhaTxt').textContent=SENHA;
+const normMat = v => String(v).replace(/\D/g,'');
+$('#formLogin').addEventListener('submit',e=>{e.preventDefault();
+  const m=normMat($('#lMat').value), sn=$('#lSenha').value, f=$('#formLogin');
+  let erro='';
+  if(!m) erro='Digite a matrícula.';
+  else if(!sn) erro='Digite a senha.';
+  else{const i=AL.findIndex(a=>normMat(a.matricula)===m);
+    if(i<0) erro='Matrícula não encontrada. Confira os números e tente de novo.';
+    else if(sn!==SENHA) erro='Senha incorreta. No protótipo, a senha de teste é '+SENHA+'.';
+    else{$('#lErro').textContent='';$('#lSenha').value='';abrir(i);return}}
+  $('#lErro').textContent=erro;f.classList.remove('treme');void f.offsetWidth;f.classList.add('treme');});
+$('#verSenha').addEventListener('click',()=>{const i=$('#lSenha');i.type=i.type==='password'?'text':'password';$('#verSenha').setAttribute('aria-label',i.type==='password'?'Mostrar senha':'Ocultar senha')});
+$('#sair').addEventListener('click',()=>{document.querySelectorAll('.aluno').forEach(x=>x.classList.remove('sel'));$('#lMat').value='';ir('selecao')});
+
+// abas
+const ABAS=[['carteira','Carteira','i-cartao'],['notas','Notas','i-notas'],['freq','Frequência','i-freq'],['validar','Validar','i-qr']];
+const abaHtml = ABAS.map(([k,t,ic])=>`<button role="tab" data-aba="${k}" aria-selected="${k==='carteira'}"><svg class="i"><use href="#${ic}"/></svg>${t}</button>`).join('');
+$('#abasTopo').innerHTML=abaHtml; $('#navBaixo').innerHTML=abaHtml;
+document.querySelectorAll('[data-aba]').forEach(b=>b.addEventListener('click',()=>trocaAba(b.dataset.aba)));
+function trocaAba(k){aba=k;document.querySelectorAll('[data-aba]').forEach(b=>b.setAttribute('aria-selected',b.dataset.aba===k));document.querySelectorAll('.painel').forEach(p=>p.classList.toggle('on',p.dataset.painel===k));
+  if(k==='notas'||k==='freq')requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.barra i').forEach(i=>i.style.width=i.dataset.w)));
+  if(window.innerWidth<860&&k!=='carteira'){const p=document.querySelector('.col-paineis');p&&p.scrollIntoView({behavior:'smooth',block:'start'})}}
+
+// QR
+function semAcento(s){return String(s).normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function qrSvg(txt,cor){try{const q=new QRLib.QRCode(-1,QRLib.L.M);q.addData(semAcento(txt));q.make();const n=q.getModuleCount();let p='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+=`M${c} ${r}h1v1h-1z`;return `<svg viewBox="-1 -1 ${n+2} ${n+2}" shape-rendering="crispEdges"><path d="${p}" fill="${cor||'#0B1240'}"/></svg>`}catch(e){return '<svg viewBox="0 0 10 10"><text x="5" y="6" font-size="2" text-anchor="middle">QR</text></svg>'}}
+function payload(a){return `PROTOTIPO SEM VALIDADE | ${INST.nome} | ${a.nome} | ${a.matricula} | ${Math.floor(Date.now()/30000)}`}
+
+function media(a){const n=(a.notas||[]).map(x=>+x.nota);return n.length?n.reduce((s,x)=>s+x,0)/n.length:0}
+function fmedia(a){const n=(a.frequencia||[]).map(x=>+x.presenca);return n.length?n.reduce((s,x)=>s+x,0)/n.length:0}
+
+function abrir(i){
+  atual=i;const a=AL[i];
+  $('#topoNome').textContent=a.nome;
+  $('#cFoto').src=a.foto; $('#cNome').textContent=a.nome; $('#cCurso').textContent=a.curso;
+  $('#cMat').textContent=a.matricula; $('#cVal').textContent=a.validade; $('#cPer').textContent=(a.periodo||'').replace(' período','º').replace('ºº','º');
+  $('#vInst').textContent=INST.nome; $('#vCpf').textContent=a.cpf; $('#vNasc').textContent=a.nascimento; $('#vCid').textContent=a.cidade;
+  $('#vIng').textContent=a.ingresso; $('#vTurno').textContent=a.turno; $('#vMat').textContent=a.matricula;
+  $('#vQr').innerHTML=qrSvg(payload(a));
+  const m=media(a), f=fmedia(a);
+  $('#pSit').textContent=`${a.curso} · ${a.periodo||''} · turno ${String(a.turno||'').toLowerCase()} · ingresso em ${a.ingresso}`;
+  $('#pMedia').innerHTML=`${num(m)} <small>/ 10</small>`; $('#pFreq').innerHTML=`${Math.round(f)}<small>%</small>`;
+  $('#pVal').textContent=`Válida até ${a.validade} (protótipo: sem validade real). Renovação automática a cada semestre com a matrícula ativa.`;
+  // notas
+  $('#nMedia').innerHTML=`${num(m)} <small>/ 10</small>`; $('#nQtd').textContent=(a.notas||[]).length;
+  $('#nLista').innerHTML='<h3>Boletim do semestre</h3><p class="sub" style="margin-bottom:6px">Média mínima para aprovação: 7,0</p>'+(a.notas||[]).map(x=>{const v=+x.nota;const cl=v>=7?'':v>=6?'med':'baixa';return `<div class="linha-nota"><span class="nm">${esc(x.disciplina)}</span><span class="vl">${num(v)}</span><div class="barra"><i class="${cl}" data-w="${v*10}%"></i></div>${v>=7?'<span class="tag ok">Aprovado</span>':'<span class="tag at">Abaixo da média</span>'}</div>`}).join('');
+  // frequência
+  $('#fMedia').innerHTML=`${Math.round(f)}<small>%</small>`; $('#fFaltas').textContent=(a.frequencia||[]).reduce((s,x)=>s+(+x.faltas||0),0);
+  $('#fLista').innerHTML='<h3>Presença por disciplina</h3><p class="sub" style="margin-bottom:6px">Mínimo exigido: 75%</p>'+(a.frequencia||[]).map(x=>{const p=+x.presenca;const cor=p>=75?'#0A1EB4':'#C2410C';const C=2*Math.PI*21;return `<div class="linha-freq"><div class="anel"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" stroke="#E6E9F5" stroke-width="6" fill="none"/><circle cx="26" cy="26" r="21" stroke="${cor}" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="${C*p/100} ${C}"/></svg><b>${p}%</b></div><div><span class="nm">${esc(x.disciplina)}</span>${p>=75?`<small>${x.faltas} falta${x.faltas==1?'':'s'}</small>`:`<small class="at">${x.faltas} faltas · abaixo do mínimo de 75%</small>`}</div></div>`}).join('');
+  $('#cartao').classList.remove('virado');
+  trocaAba('carteira'); desenhaQr(); ir('carteira');
+}
+
+function desenhaQr(){const a=AL[atual];if(!a)return;$('#qrGrande').innerHTML=qrSvg(payload(a));$('#vQr').innerHTML=qrSvg(payload(a))}
+setInterval(()=>{const d=new Date();$('#relogio').textContent=d.toLocaleTimeString('pt-BR');qrSeg=30-Math.floor(d.getSeconds()%30);$('#qrTempo').textContent=qrSeg;if(d.getSeconds()%30===0)desenhaQr()},1000);
+$('#relogio').textContent=new Date().toLocaleTimeString('pt-BR');
+
+// cartão: virar + inclinar
+const cartao=$('#cartao');
+cartao.addEventListener('click',()=>cartao.classList.toggle('virado'));
+cartao.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cartao.classList.toggle('virado')}});
+const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reduz){cartao.addEventListener('pointermove',e=>{const r=cartao.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;cartao.style.setProperty('--ry',((x-.5)*14)+'deg');cartao.style.setProperty('--rx',((.5-y)*10)+'deg');cartao.style.setProperty('--hx',(x*100)+'%')});
+cartao.addEventListener('pointerleave',()=>{cartao.style.setProperty('--ry','0deg');cartao.style.setProperty('--rx','0deg')});
+window.addEventListener('deviceorientation',e=>{if(e.gamma==null)return;cartao.style.setProperty('--hx',(50+e.gamma*1.5)+'%')})}
+
+// verificação simulada
+$('#simular').addEventListener('click',()=>{const a=AL[atual];$('#sFoto').src=a.foto;$('#sNome').textContent=a.nome;$('#sDet').textContent=`${a.curso} · matrícula ${a.matricula}`;$('#sobreHora').textContent=`Lida em ${new Date().toLocaleString('pt-BR')}`;$('#sobre').classList.add('on');$('#fecharSobre').focus()});
+$('#fecharSobre').addEventListener('click',()=>$('#sobre').classList.remove('on'));
+$('#sobre').addEventListener('click',e=>{if(e.target.id==='sobre')$('#sobre').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sobre').classList.remove('on')});
+
+// abertura direta (usado pelo Streamlit após salvar)
+const ABRIR = "__ABRIR__";
+if(ABRIR!=='' && !isNaN(+ABRIR) && AL[+ABRIR]) abrir(+ABRIR);
+</script>
+</body>
+</html>
